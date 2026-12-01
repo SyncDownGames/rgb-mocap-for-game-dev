@@ -1,0 +1,640 @@
+diff --git a/Setup_FastCam.cmd b/Setup_FastCam.cmd
+index 7a9a6a0..7667887 100644
+--- a/Setup_FastCam.cmd
++++ b/Setup_FastCam.cmd
+@@ -1,19 +1,3 @@
+ @echo off
+-setlocal DisableDelayedExpansion
+-cd /d "%~dp0"
+-if not exist "runtime\python.exe" (
+-  echo Run install.cmd first.
+-  pause
+-  exit /b 1
+-)
+-echo FastCam optional setup for PromptHMR. Close RGB MoCap first.
+-echo Requires Git on PATH. FastCam reuses the installed PromptHMR runtime and models.
+-echo Review the upstream license before downloading:
+-echo https://github.com/chien90190/worldhmr-fastcam/blob/9a51161def35034bd31e27e9e78105bdab0e3ff2/LICENSE
+-choice /c YN /n /m "I reviewed the FastCam license and agree to its terms. Continue? [Y/N] "
+-if errorlevel 2 exit /b 1
+-if not errorlevel 1 exit /b 1
+-"runtime\python.exe" -I -X utf8 -B tools\setup_fastcam.py --accept-license
+-set "fastcam_result=%errorlevel%"
+-pause
+-exit /b %fastcam_result%
++echo This optional setup is disabled in the GEM-X-only installation.
++exit /b 2
+diff --git a/Setup_GEMX.cmd b/Setup_GEMX.cmd
+index caa2c44..2e03c92 100644
+--- a/Setup_GEMX.cmd
++++ b/Setup_GEMX.cmd
+@@ -13,7 +13,8 @@ echo Review GEM-X source and weight terms, SOMA-X terms, and the detector notice
+ echo https://github.com/NVlabs/GEM-X/blob/4aef1452e5df171deff4f293c08e643eb450981e/LICENSE
+ echo https://huggingface.co/nvidia/GEM-X
+ echo https://huggingface.co/nvidia/SOMA-X
+-echo https://github.com/open-mmlab/mmpose/tree/main/projects/rtmpose
++echo https://huggingface.co/LibreYOLO/LibreYOLOXs/blob/0de35ab50f5afc45e0642e97593ca1b37bc11bbf/LICENSE
++echo https://huggingface.co/LibreYOLO/LibreYOLOXs/blob/0de35ab50f5afc45e0642e97593ca1b37bc11bbf/NOTICE
+ choice /c YN /n /m "I reviewed the upstream terms. Continue? [Y/N] "
+ if not "%errorlevel%"=="1" exit /b 1
+ "runtime\python.exe" -I -X utf8 -B tools\setup_gemx.py
+diff --git a/Setup_MAMMA.cmd b/Setup_MAMMA.cmd
+index 9d2502a..bbe25b9 100644
+--- a/Setup_MAMMA.cmd
++++ b/Setup_MAMMA.cmd
+@@ -1,22 +1,3 @@
+ @echo off
+-setlocal DisableDelayedExpansion
+-cd /d "%~dp0"
+-echo MAMMA optional runtime setup. Close RGB MoCap before continuing.
+-echo This installs a separate Python 3.11 environment. Models are obtained separately.
+-echo Allow about 18 GiB free for installation, excluding models and compiler tools.
+-echo Native compilation needs Visual Studio 2022 C++ Build Tools and CUDA Toolkit 12.8.
+-echo Review https://github.com/cuevhv/mamma/blob/main/LICENSE and
+-echo https://github.com/cuevhv/pytorch_sdf/blob/main/LICENSE before proceeding.
+-echo Restricted components are downloaded from upstream for your permitted local use.
+-choice /c YN /n /m "I reviewed these licenses and agree to the permitted use. Continue? [Y/N] "
+-if errorlevel 2 exit /b 1
+-if not errorlevel 1 exit /b 1
+-if not exist "runtime\python.exe" (
+-  echo Run install.cmd first.
+-  pause
+-  exit /b 1
+-)
+-"runtime\python.exe" -I -X utf8 -B tools\setup_mamma.py --accept-licenses
+-set "mamma_result=%errorlevel%"
+-pause
+-exit /b %mamma_result%
++echo This optional setup is disabled in the GEM-X-only installation.
++exit /b 2
+diff --git a/Setup_PromptHMR.cmd b/Setup_PromptHMR.cmd
+index 4b92f43..bbe25b9 100644
+--- a/Setup_PromptHMR.cmd
++++ b/Setup_PromptHMR.cmd
+@@ -1,34 +1,3 @@
+ @echo off
+-setlocal DisableDelayedExpansion
+-cd /d "%~dp0"
+-echo PromptHMR optional Windows runtime setup. Close RGB MoCap first.
+-echo Separate Python 3.11, Torch 2.7.1 CUDA 12.8. Models are obtained separately.
+-echo Allow about 18 GiB free for setup, excluding models and compiler tools.
+-echo Native SAM2 build needs Visual Studio 2022 C++ Build Tools and CUDA Toolkit 12.8.
+-echo Review https://github.com/yufu-wang/PromptHMR/blob/main/LICENSE
+-echo Non-commercial scientific research use only; other dependencies have separate licenses.
+-choice /c YN /n /m "I reviewed these licenses and agree to the permitted use. Continue? [Y/N] "
+-if errorlevel 2 exit /b 1
+-if not errorlevel 1 exit /b 1
+-echo Optional moving-camera support uses DroidCalib [AGPL-3.0], LieTorch and Metric3D.
+-echo Review https://github.com/boschresearch/DroidCalib/blob/main/LICENSE
+-echo and https://github.com/YvanYin/Metric3D/blob/main/LICENSE before choosing Y.
+-echo Camera support reuses Python/Torch; allow an additional 6 GiB for building,
+-echo plus 1.55 GiB for the two camera models obtained separately in Model Manager.
+-set "phmr_camera="
+-choice /c YN /n /m "Prepare moving-camera support as well? [Y/N] "
+-if errorlevel 1 if not errorlevel 2 set "phmr_camera=--camera"
+-echo Optional FastCam uses the existing PromptHMR models and requires Git on PATH.
+-echo Review https://github.com/chien90190/worldhmr-fastcam/blob/9a51161def35034bd31e27e9e78105bdab0e3ff2/LICENSE
+-set "phmr_fastcam="
+-choice /c YN /n /m "I agree to the FastCam license and want to install FastCam. [Y/N] "
+-if errorlevel 1 if not errorlevel 2 set "phmr_fastcam=--fastcam"
+-if not exist "runtime\python.exe" (
+-  echo Run install.cmd first.
+-  pause
+-  exit /b 1
+-)
+-"runtime\python.exe" -I -X utf8 -B tools\setup_prompthmr.py --accept-licenses %phmr_camera% %phmr_fastcam%
+-set "phmr_result=%errorlevel%"
+-pause
+-exit /b %phmr_result%
++echo This optional setup is disabled in the GEM-X-only installation.
++exit /b 2
+diff --git a/Setup_SAM31.cmd b/Setup_SAM31.cmd
+index c49db83..7667887 100644
+--- a/Setup_SAM31.cmd
++++ b/Setup_SAM31.cmd
+@@ -1,17 +1,3 @@
+ @echo off
+-setlocal DisableDelayedExpansion
+-cd /d "%~dp0"
+-if not exist "runtime_exmr\python.exe" (
+-  echo Run install.cmd first.
+-  pause
+-  exit /b 1
+-)
+-echo Optional SAM 3.1 setup. Close RGB MoCap before continuing.
+-echo The setup reuses the existing ExMR Python and CUDA runtime.
+-echo Review the SAM terms at https://github.com/facebookresearch/sam3/blob/f1647e8d0c1d280991f4d1b7d974c2704537fe66/LICENSE
+-choice /c YN /n /m "I reviewed the upstream terms. Continue? [Y/N] "
+-if not "%errorlevel%"=="1" exit /b 1
+-"runtime_exmr\python.exe" -I -X utf8 -B tools\setup_sam31.py
+-set "sam_result=%errorlevel%"
+-pause
+-exit /b %sam_result%
++echo This optional setup is disabled in the GEM-X-only installation.
++exit /b 2
+diff --git a/Setup_ViDiHand2.cmd b/Setup_ViDiHand2.cmd
+index 20429a4..bbe25b9 100644
+--- a/Setup_ViDiHand2.cmd
++++ b/Setup_ViDiHand2.cmd
+@@ -1,14 +1,3 @@
+ @echo off
+-setlocal DisableDelayedExpansion
+-cd /d "%~dp0"
+-if not exist "runtime\python.exe" (
+-  echo Run install.cmd first.
+-  pause
+-  exit /b 1
+-)
+-echo ViDiHand2 source setup. Close RGB MoCap before continuing.
+-echo Reuses the installed FlowHMR runtime. Prepare the model files in Model Manager.
+-"runtime\python.exe" -I -X utf8 -B tools\setup_vidihand2.py
+-set "vidihand2_result=%errorlevel%"
+-pause
+-exit /b %vidihand2_result%
++echo This optional setup is disabled in the GEM-X-only installation.
++exit /b 2
+diff --git a/installer/gemx-models.json b/installer/gemx-models.json
+index 8264e8a..cff75bb 100644
+--- a/installer/gemx-models.json
++++ b/installer/gemx-models.json
+@@ -74,17 +74,12 @@
+     },
+     {
+       "key": "gemx_detector",
+-      "name": "GEM-X Person Detector / YOLOX",
+-      "relative": "gemx/yolox_humanart.onnx",
+-      "url": "https://github.com/open-mmlab/mmpose/tree/main/projects/rtmpose",
+-      "download_url": "https://download.openmmlab.com/mmpose/v1/projects/rtmposev1/onnx_sdk/yolox_x_8xb8-300e_humanart-a39d44ed.zip",
+-      "minimum_bytes": 396283264,
+-      "expected_sha256": "8e9ea96a176bd48501eaaa77216e49ee30794d2f8ba80c7b9862beca4ea972da"
++      "name": "Person Detector / LibreYOLOX-S",
++      "relative": "gemx/yolox_libreyolox_s.onnx",
++      "url": "https://huggingface.co/LibreYOLO/LibreYOLOXs",
++      "download_url": "https://huggingface.co/LibreYOLO/LibreYOLOXs/resolve/0de35ab50f5afc45e0642e97593ca1b37bc11bbf/LibreYOLOXs.onnx",
++      "minimum_bytes": 35988919,
++      "expected_sha256": "eb313faab502b1d48ba7bfae75c41b23ca4fed6a2a21e4fb925f2efb896fda39"
+     }
+-  ],
+-  "detector_archive": {
+-    "url": "https://download.openmmlab.com/mmpose/v1/projects/rtmposev1/onnx_sdk/yolox_x_8xb8-300e_humanart-a39d44ed.zip",
+-    "bytes": 368200375,
+-    "sha256": "1c6fccc5cd450eb563b1fe4eba13c9bdf9ea8263b6ae1cb3ada765aa4ebea2c7"
+-  }
++  ]
+ }
+diff --git a/mocap/cli.py b/mocap/cli.py
+index df869a1..32f6f61 100644
+--- a/mocap/cli.py
++++ b/mocap/cli.py
+@@ -9,11 +9,11 @@ import subprocess
+ import sys
+ 
+ from .cli_arguments import camera_refinement_flag, option_parsers
+-from .motion_tools import MOTION_TOOLS, RESULTS
++from .motion_tools import RESULTS
+ from .paths import ROOT
+ 
+ COMMAND_SCHEMA = 1
+-OFFLINE_MODELS = tuple(key for key in MOTION_TOOLS if key != "vidihand2")
++OFFLINE_MODELS = ('gemx',)
+ 
+ 
+ def correction_flags(parser):
+@@ -41,7 +41,7 @@ def parser():
+     commands = root.add_subparsers(dest='command', required=True)
+     rec = commands.add_parser('reconstruct', help='Prepare and reconstruct a video.')
+     rec.add_argument('video', type=Path)
+-    rec.add_argument('--model', default='exmr', choices=OFFLINE_MODELS)
++    rec.add_argument('--model', default='gemx', choices=OFFLINE_MODELS)
+     rec.add_argument('--project', type=Path, help='Destination or existing workspace for this video.')
+     rec.add_argument('--start', type=float)
+     rec.add_argument('--end', type=float)
+@@ -74,13 +74,13 @@ def parser():
+ 
+     correct = commands.add_parser('correct', help='Update the selected take correction.')
+     correct.add_argument('project', type=Path)
+-    correct.add_argument('--model', default='exmr', choices=OFFLINE_MODELS)
++    correct.add_argument('--model', default='gemx', choices=OFFLINE_MODELS)
+     take_flags(correct)
+     correction_flags(correct)
+ 
+     exp = commands.add_parser('export', help='Export the selected committed motion.')
+     exp.add_argument('project', type=Path)
+-    exp.add_argument('--model', default='exmr', choices=OFFLINE_MODELS)
++    exp.add_argument('--model', default='gemx', choices=OFFLINE_MODELS)
+     take_flags(exp)
+     exp.add_argument('--format', default='fbx', choices=('fbx','bvh','blend'))
+     exp.add_argument('--fbx-profile', default='generic', choices=('generic', 'ue5_mannequin'))
+@@ -109,13 +109,13 @@ def parser():
+     copy.add_argument('--dry-run', action='store_true')
+     inspect = project_actions.add_parser('inspect')
+     inspect.add_argument('project', type=Path)
+-    inspect.add_argument('--model', default='exmr', choices=OFFLINE_MODELS)
++    inspect.add_argument('--model', default='gemx', choices=OFFLINE_MODELS)
+     take_flags(inspect)
+ 
+     opn = commands.add_parser('open', help='Open the desktop app with an optional video or project.')
+     opn.add_argument('path', type=Path, nargs='?')
+     check = commands.add_parser('check', help='Check offline model files.')
+-    check.add_argument('--model', choices=OFFLINE_MODELS, default='exmr')
++    check.add_argument('--model', choices=OFFLINE_MODELS, default='gemx')
+     option_parsers(commands, OFFLINE_MODELS, take_flags)
+     for sub in (rec, correct, exp, inspect, copy, opn, check):
+         sub.add_argument('--json', action='store_true', help='Print one JSON result to stdout.')
+diff --git a/mocap/cli_arguments.py b/mocap/cli_arguments.py
+index ec9aa1e..7a17e8b 100644
+--- a/mocap/cli_arguments.py
++++ b/mocap/cli_arguments.py
+@@ -2,7 +2,6 @@
+ from argparse import BooleanOptionalAction
+ from pathlib import Path
+ 
+-from .motion_tools import MOTION_TOOLS
+ 
+ 
+ def camera_refinement_flag(parser, help_text):
+@@ -18,12 +17,12 @@ def option_parsers(commands, models, take_flags):
+ 
+     def project_arg(item):
+         item.add_argument('project', type=Path)
+-        item.add_argument('--model', choices=models, default='exmr')
++        item.add_argument('--model', choices=models, default=models[0])
+ 
+     models_parser = commands.add_parser('models', help='List and manage installed model files.')
+     actions = models_parser.add_subparsers(dest='action', required=True)
+     listing = actions.add_parser('list')
+-    listing.add_argument('--workflow', choices=tuple(MOTION_TOOLS))
++    listing.add_argument('--workflow', choices=models)
+     listing.add_argument('--installed', action='store_true')
+     json_option(listing)
+     for action in ('import','download'):
+diff --git a/mocap/cli_tools.py b/mocap/cli_tools.py
+index 45e12b9..dc47659 100644
+--- a/mocap/cli_tools.py
++++ b/mocap/cli_tools.py
+@@ -21,7 +21,7 @@ def request_file(data):
+ 
+ def model_command(args, report):
+     from . import model_manager as manager
+-    from .models import BY_KEY, MODELS_LIST, ready, GEMX_KEYS
++    from .models import BY_KEY, MODELS_LIST, ready, GEMX_KEYS, require_installed_profile
+     from .cli_workflows import environment
+ 
+     def can_auto_download(model):
+@@ -31,7 +31,7 @@ def model_command(args, report):
+     if args.action == 'list':
+         rows = []
+         for model in MODELS_LIST:
+-            if args.workflow and model.key not in catalog[args.workflow]:
++            if model.key not in GEMX_KEYS:
+                 continue
+             ready_now = ready(model)
+             if not args.installed or ready_now:
+@@ -56,6 +56,7 @@ def model_command(args, report):
+     model = BY_KEY.get(args.key)
+     if model is None:
+         raise ValueError('Unknown model key: ' + args.key)
++    require_installed_profile(args.key)
+     flags = ['--model', args.key]
+     if args.action == 'download' and not can_auto_download(model):
+         raise ValueError('This model requires a manual download. Import it with models import. ' + model.url)
+diff --git a/mocap/face_ui.py b/mocap/face_ui.py
+index 0cbdf20..566b67e 100644
+--- a/mocap/face_ui.py
++++ b/mocap/face_ui.py
+@@ -137,7 +137,7 @@ class FaceWorkspace:
+ 
+     def restore_track_face(self, enabled):
+         with QSignalBlocker(self.track_face):
+-            self.track_face.setChecked(enabled is True)
++            self.track_face.setChecked(False)
+         self.update_face_overlay()
+ 
+     def track_face_toggled(self, enabled):
+diff --git a/mocap/first_person/workspace.py b/mocap/first_person/workspace.py
+index 7effafb..52a4d1d 100644
+--- a/mocap/first_person/workspace.py
++++ b/mocap/first_person/workspace.py
+@@ -23,8 +23,8 @@ class FirstPersonWorkspace:
+ 
+     def sync_first_person_controls(self):
+         selected=self.model_choice.currentData()=="vidihand2"
+-        self.track_face.setVisible(not selected)
+-        self.rife_interpolation.setVisible(not selected)
++        self.track_face.hide()
++        self.rife_interpolation.hide()
+         self.mesh_button.setVisible(not selected)
+         self.face_overlay.setVisible(not selected)
+         self.mano_overlay.setEnabled(selected and self.motion_view.first_person_mano is not None)
+diff --git a/mocap/gemx_models.py b/mocap/gemx_models.py
+index 205098b..3bdd4fa 100644
+--- a/mocap/gemx_models.py
++++ b/mocap/gemx_models.py
+@@ -1,7 +1,6 @@
+-"""Official public GEM-X/SOMA-X assets and the verified YOLOX ONNX import."""
++"""Pinned GEM-X, SOMA-X, and LibreYOLOX-S assets."""
+ 
+ import json
+-from pathlib import Path
+ 
+ from .paths import ROOT
+ 
+@@ -9,15 +8,12 @@ _manifest = json.loads((ROOT / 'installer/gemx-models.json').read_text(encoding=
+ ASSETS = _manifest['models']
+ KEYS = tuple(row['key'] for row in ASSETS)
+ INSTRUCTIONS = {
+-    'gemx_detector': ('Download All extracts the official YOLOX archive automatically. For manual import, '
+-                      'open the supported ZIP and select the extracted end2end.onnx.'),
++    'gemx_detector': ('Download the pinned LibreYOLOXs.onnx from the LibreYOLOX-S release. '
++                      'The publisher provides it under Apache-2.0 with a NOTICE file.'),
+ }
+ 
+ 
+ def download_model(key, progress):
+-    import shutil
+-    from tempfile import TemporaryDirectory
+-    from zipfile import ZipFile
+     from .models import BY_KEY, import_model_file, ready
+     from .paths import HOME
+     from tools.pinned_download import download
+@@ -25,25 +21,10 @@ def download_model(key, progress):
+     model = BY_KEY[key]
+     if ready(model):
+         return model.path
+-    cache = HOME / 'cache/gemx-downloads'
+-    if key != 'gemx_detector':
+-        pin = dict(url=model.download_url, bytes=model.minimum_bytes, sha256=model.expected_sha256)
+-        if progress:
+-            progress('progress', current=0, total=0, message='Downloading ' + model.name)
+-        file = download(cache, key, pin)
+-        installed = import_model_file(key, file)
+-        file.unlink(missing_ok=True)
+-        return installed
+     if progress:
+-        progress('progress', current=0, total=0, message='Downloading official YOLOX detector archive')
+-    archive = download(cache, 'yolox-humanart', _manifest['detector_archive'])
+-    with ZipFile(archive) as data, TemporaryDirectory(dir=cache) as folder:
+-        entries = [entry for entry in data.infolist() if Path(entry.filename).name == 'end2end.onnx']
+-        if len(entries) != 1 or entries[0].file_size != model.minimum_bytes:
+-            raise ValueError('Unexpected official YOLOX archive layout.')
+-        path = Path(folder) / 'end2end.onnx'
+-        with data.open(entries[0]) as source, path.open('wb') as output:
+-            shutil.copyfileobj(source, output, 1024**2)
+-        installed = import_model_file(model.key, path)
+-    archive.unlink(missing_ok=True)
++        progress('progress', current=0, total=0, message='Downloading ' + model.name)
++    pin = dict(url=model.download_url, bytes=model.minimum_bytes, sha256=model.expected_sha256)
++    file = download(HOME / 'cache/gemx-downloads', key, pin)
++    installed = import_model_file(key, file)
++    file.unlink(missing_ok=True)
+     return installed
+diff --git a/mocap/gemx_pipeline.py b/mocap/gemx_pipeline.py
+index 675a52b..b114fc7 100644
+--- a/mocap/gemx_pipeline.py
++++ b/mocap/gemx_pipeline.py
+@@ -159,7 +159,24 @@ def reconstruct(request, cfg):
+         os.environ.update(HF_HUB_OFFLINE='1', TRANSFORMERS_OFFLINE='1', WARP_CACHE_PATH=str(cache))
+         import numpy as np
+         import torch
+-        from gem.inference.body_video import build_body_conditions, load_body_video_config
++        from gem.common.detectors.yolox import YOLOXONNX, _nms
++        from gem.inference import body_video
++
++        class LibreYOLOXS(YOLOXONNX):
++            def _postprocess(self, outputs, ratio):
++                # This export already decodes its grid into cx, cy, width, height.
++                if outputs.shape != (1, 8400, 85) or not np.isfinite(outputs).all():
++                    raise ValueError(f'Unexpected LibreYOLOX-S output: {outputs.shape}')
++                rows = outputs[0]
++                scores = rows[:, 4] * rows[:, 5]  # COCO class zero is person.
++                keep = scores > self.score_thr
++                centers, half_size = rows[keep, :2], rows[keep, 2:4] * .5
++                boxes = np.concatenate((centers - half_size, centers + half_size), axis=1) / ratio
++                scores = scores[keep]
++                selected = _nms(boxes, scores, self.nms_thr)
++                return boxes[selected], scores[selected]
++
++        body_video.YOLOXONNX = LibreYOLOXS
+         from gem.inference.motion import load_predictor, run_motion
+         from gem.inference.video import VideoFrames
+         from gem.motion.geometry import MotionGeometry
+@@ -169,7 +186,7 @@ def reconstruct(request, cfg):
+         torch.set_num_threads(threads)
+         free, total = torch.cuda.mem_get_info()
+         torch.cuda.set_per_process_memory_fraction(gpu_memory_fraction(free, total))
+-        config = load_body_video_config(cfg['engine'] / 'docs/configs/body_video_native77.yaml')
++        config = body_video.load_body_video_config(cfg['engine'] / 'docs/configs/body_video_native77.yaml')
+         for section, key in (('pose', 'gemx_pose'), ('observations', 'gemx_observations'),
+                              ('detector', 'gemx_detector'), ('motion', 'gemx_motion')):
+             config[section]['checkpoint'] = str(models[key])
+@@ -184,7 +201,7 @@ def reconstruct(request, cfg):
+                 config[section]['batch_size'] = batch
+             emit('info', message=f'GEM-X · fixed camera · image batch {batch} · {length} frames')
+             with VideoFrames(clip) as frames:
+-                sequence, tracks, _ = build_body_conditions(frames, config, device='cuda', progress=progress)
++                sequence, tracks, _ = body_video.build_body_conditions(frames, config, device='cuda', progress=progress)
+             progress('Predicting native temporal SOMA motion')
+             predictor = load_predictor(config['motion']['checkpoint'], config['motion'],
+                                        stats_path=config['motion']['stats'], device='cuda')
+diff --git a/mocap/gui.py b/mocap/gui.py
+index f4a3caa..38afd1d 100644
+--- a/mocap/gui.py
++++ b/mocap/gui.py
+@@ -1042,8 +1042,11 @@ class MainWindow(FirstPersonWorkspace,PreviewExportWorkspace,GemXWorkspace,Promp
+             self.status.setText(str(error))
+             return False
+         manifest = json.loads((project / "project.json").read_text(encoding="utf-8"))
++        if manifest.get('pipeline', {}).get('model') != 'gemx':
++            self.status.setText('Open the source video to start a new GEM-X capture.')
++            return False
+         self._rife_source_fps = float(manifest.get('source', {}).get('fps') or 0)
+-        self.rife_interpolation.setChecked(bool(manifest.get('interpolation')))
++        self.rife_interpolation.setChecked(False)
+         if manifest.get('pipeline',{}).get('model')=='prompthmr':
+             group=(project/manifest.get('people_root','.')).resolve()
+             if (group/'prompthmr_pending.json').exists():
+@@ -1093,7 +1096,7 @@ class MainWindow(FirstPersonWorkspace,PreviewExportWorkspace,GemXWorkspace,Promp
+         self.flow_sampling.setCurrentIndex(max(0,self.flow_sampling.findData(camera_options.get('camera_interval',0))))
+         self.flow_vggt_opt.setChecked(vggt_opt_enabled(camera_options))
+         self.model_choice.blockSignals(True)
+-        self.model_choice.setCurrentIndex(self.model_choice.findData(pipeline.get('model','gvhmr')))
++        self.model_choice.setCurrentIndex(0)
+         self.model_choice.blockSignals(False)
+         opening=self._workspace_loading;self._workspace_loading=True
+         try:self.select_model()
+diff --git a/mocap/model_manager.py b/mocap/model_manager.py
+index 70ee64a..3fe1175 100644
+--- a/mocap/model_manager.py
++++ b/mocap/model_manager.py
+@@ -13,31 +13,7 @@ from .storage import atomic_json
+ 
+ 
+ def workflow_catalog():
+-    from .flow_hamer import MODEL_KEYS
+-    from .sam31_runtime import SUPPORTED
+-
+-    catalog = {}
+-    for key, tool in MOTION_TOOLS.items():
+-        stages = tool.stages(refine=True, footmr=True, handflow=True)
+-        if key in ('mamma', 'prompthmr', 'gemx'):
+-            stages = (*stages, key + '_assets')
+-        if key in SUPPORTED:
+-            stages = (*stages, 'people', 'sam31_people')
+-        if key == 'prompthmr':
+-            stages = (*stages, 'prompthmr_camera_assets')
+-            from .prompthmr_models import GEO_CALIB_KEY
+-        keys = {model for stage in stages for model in STAGE_REQUIREMENTS.get(stage, ())}
+-        if key == 'prompthmr':
+-            keys.add(GEO_CALIB_KEY)
+-        if key == 'vidihand2':
+-            keys.update(STAGE_REQUIREMENTS['flow_camera'])
+-        if key == 'flowhmr':
+-            keys.update(('flow_metadata', *MODEL_KEYS))
+-        if key != 'vidihand2':
+-            from .rife_video import MODEL_KEY
+-            keys.add(MODEL_KEY)
+-        catalog[key] = keys
+-    return catalog
++    return {'gemx': set(STAGE_REQUIREMENTS['gemx_assets'])}
+ 
+ 
+ def workflow_name(key):
+diff --git a/mocap/models.py b/mocap/models.py
+index e221d4e..8691c39 100644
+--- a/mocap/models.py
++++ b/mocap/models.py
+@@ -289,7 +289,14 @@ STAGE_REQUIREMENTS = {
+ }
+ 
+ 
++def require_installed_profile(key: str):
++    if key not in GEMX_KEYS:
++        raise ValueError(f'{key} is disabled in this GEM-X-only installation.')
++
++
+ def ready(model: Model) -> bool:
++    if model.key not in GEMX_KEYS:
++        return False
+     valid=model.path.is_file() and model.path.stat().st_size >= model.minimum_bytes
+     if valid and (model.key.startswith(('flow','hand','exmr','mamma','phmr','gemx','sam31','rife','vidihand2_')) or model.key in ('smplh','mano_right','pear_geocalib')):
+         import json
+@@ -307,6 +314,7 @@ def missing(stage: str,tool=None) -> list[Model]:
+ 
+ 
+ def download(key: str, progress=None) -> Path:
++    require_installed_profile(key)
+     if key in GEMX_KEYS:
+         from .gemx_models import download_model
+         return download_model(key, progress)
+@@ -398,6 +406,7 @@ def _receive_model(model, part, progress):
+ 
+ def import_model_file(key: str, source: Path) -> Path:
+     """Worker-only validated, atomic registration; never unpickles imports."""
++    require_installed_profile(key)
+     import os, uuid
+     model=BY_KEY[key]; source=Path(source).resolve()
+     if source.stat().st_size < model.minimum_bytes:
+@@ -444,6 +453,7 @@ def import_model_file(key: str, source: Path) -> Path:
+ 
+ 
+ def import_body_model(source: Path) -> Path:
++    require_installed_profile('smplx')
+     candidates = [model for model in MODELS_LIST if model.key in {"smplx", "smpl"} and model.path.name.lower() == source.name.lower()]
+     if not candidates:
+         raise ValueError("Select SMPLX_NEUTRAL.npz or SMPL_NEUTRAL.pkl.")
+diff --git a/mocap/offline_jobs.py b/mocap/offline_jobs.py
+index 17237aa..a42cf44 100644
+--- a/mocap/offline_jobs.py
++++ b/mocap/offline_jobs.py
+@@ -122,7 +122,9 @@ def request_for(args, video):
+     exmr, correction, compute = chosen_settings(args, state)
+     selected = state.get('pipeline', {}).get('result', 'corrected_initial')
+     enabled = args.correction if args.correction is not None else selected.startswith('corrected_')
+-    rife = args.rife if args.rife is not None else bool(state.get('interpolation'))
++    if args.rife:
++        raise ValueError('RIFE is disabled in this GEM-X-only installation.')
++    rife = False
+     interpolation = next((value for fps in fps_values if (value := recipe(rife, fps))), '')
+     required = [f'{model}_assets']
+     if interpolation:
+diff --git a/mocap/paths.py b/mocap/paths.py
+index 511b645..42656ab 100644
+--- a/mocap/paths.py
++++ b/mocap/paths.py
+@@ -13,12 +13,8 @@ COMPAT = ROOT / "native_compat"
+ 
+ 
+ def worker_command(stage: str, *args: str) -> list[str]:
+-    if stage == 'face_track':
+-        from .face_runtime import command as face_command
+-        return face_command(args)
+-    if stage == 'sam31_people':
+-        from .sam31_runtime import command as sam31_command
+-        return sam31_command(args)
++    if stage in ('face_track', 'sam31_people'):
++        raise ValueError(f'{stage} is disabled in this GEM-X-only installation.')
+     if stage in ('gemx_reconstruct', 'gemx_correct'):
+         from .gemx_runtime import command as gemx_command
+         return gemx_command(stage, args)
+diff --git a/mocap/workspace_ui.py b/mocap/workspace_ui.py
+index 2e8fea5..7595e6a 100644
+--- a/mocap/workspace_ui.py
++++ b/mocap/workspace_ui.py
+@@ -388,12 +388,8 @@ def build_workspace(w):
+     content_layout.setSpacing(10)
+     selector = group("AI Motion Model", content_layout)
+     w.model_choice = QComboBox()
+-    w.model_choice.setToolTip(tooltip_text('Choose the AI model used to create motion. Open Model Guide for a comparison.'))
+-    for tool in MOTION_TOOLS.values():
+-        w.model_choice.addItem(tool.label, tool.key)
+-    from .local_choices import start_model
+-    w.model_choice.setCurrentIndex(w.model_choice.findData(start_model()))
+-    w.model_choice.setItemData(w.model_choice.findData('gvhmr'), tooltip_text('GVHMR: body tracking with optional hand and foot refinement. Sometimes better for unusual poses such as backflips in our subjective tests.'), Qt.ToolTipRole)
++    w.model_choice.setToolTip(tooltip_text('GEM-X with the pinned LibreYOLOX-S person detector.'))
++    w.model_choice.addItem(MOTION_TOOLS['gemx'].label, 'gemx')
+     selector.addWidget(w.model_choice)
+     w.htd_refine = QCheckBox("HTD Refine")
+     w.htd_refine.setChecked(True)
+@@ -428,6 +424,7 @@ def build_workspace(w):
+     w.model_help.clicked.connect(w.show_model_guide)
+     model_help_row.addWidget(w.model_help)
+     selector.addLayout(model_help_row)
++    w.model_help.hide()
+     w.htd_refine.toggled.connect(w.refinement_changed)
+     w.footmr_refine.toggled.connect(w.refinement_changed)
+     w.model_pages = SettingsStack()
+diff --git a/tools/git_managed_install.py b/tools/git_managed_install.py
+index 28aee29..8a21c16 100644
+--- a/tools/git_managed_install.py
++++ b/tools/git_managed_install.py
+@@ -27,11 +27,10 @@ def atomic(path,value):
+     temp=path.with_name(path.name+'.partial');temp.write_text(json.dumps(value,indent=2),encoding='utf8');os.replace(temp,path)
+ 
+ def setup():
+-    parser=argparse.ArgumentParser();parser.add_argument('--assets-root',type=Path,default=None)
++    parser=argparse.ArgumentParser()
+     parser.add_argument('--verify-all',action='store_true',help='Recheck all installed runtime RECORD hashes and imports, ignoring recent verification metadata.')
+     args=parser.parse_args();folder=ROOT/'.setup';resources=folder/'bootstrap-git';resources.mkdir(parents=True,exist_ok=True)
+     cache_dependency_files(ROOT)
+-    from stage_assets import stage as stage_assets
+     with app_lock(ROOT):
+         pending=folder/'git-sync.pending';pending.write_text('Run install.cmd to complete or retry.\n',encoding='utf8')
+         frozen=source_snapshot()
+@@ -61,8 +60,6 @@ def setup():
+             support_stage.mkdir()
+             from support_components import stage as stage_support
+             stage_support(support_stage, resources/'support-downloads', support)
+-        if args.assets_root:stage_assets(args.assets_root,ROOT)
+-        else:stage_assets(None,ROOT,download=True)
+         logs=folder/'logs';logs.mkdir(exist_ok=True)
+         ids=engine.group_ids(lock)
+         checked,retained=reuse_verification(ROOT,lock,ids,args.verify_all)
+@@ -109,7 +106,6 @@ def setup():
+         try:save_verification(ROOT,lock,ids,reports,retained)
+         except (OSError,ValueError) as exc:
+             print('Recent verification metadata could not be saved; the next install will fully verify: '+str(exc),flush=True)
+-        from tools.optional_support import prepare as prepare_support
+-        prepare_support(ROOT)
++        print('GEM-X-only base ready. Run Setup_GEMX.cmd and install the pinned model files.', flush=True)
+ 
+ if __name__=='__main__':setup()

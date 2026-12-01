@@ -1,0 +1,8 @@
+LibreYOLOX weights
+------------------
+
+This product contains weights derived from YOLOX
+(https://github.com/Megvii-BaseDetection/YOLOX).
+
+Copyright (c) 2021-2022 Megvii Inc. All rights reserved.
+Licensed under the Apache License, Version 2.0.

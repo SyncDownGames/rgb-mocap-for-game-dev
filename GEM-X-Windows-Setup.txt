@@ -1,0 +1,156 @@
+RGB MoCap — Windows setup for offline game animation
+==================================================
+
+Extract this Windows setup for RGB MoCap for Game Dev. Follow the steps
+below. Model files download directly from their publishers.
+
+Goal
+----
+Use RGB MoCap offline to capture motion from fixed-camera videos and
+bake that motion onto a game rig. The enabled model stack is GEM-X,
+native SOMA-X, and LibreYOLOX-S. Use a game rig and footage you have
+permission to use commercially. Package the baked animation with the
+game. Keep the model weights and capture tools on the production PC.
+
+Requirements
+------------
+Windows x64, Git for Windows, a supported NVIDIA GPU (Turing or newer)
+and an R580-series or newer driver. This setup was verified on an RTX
+4070 Ti with 12 GiB VRAM. Reserve at least 50 GiB free for the initial
+install and model downloads. Use a short local path. Pinned Python,
+CUDA-dependent Python packages, FFmpeg and Blender are installed by the
+RGB MoCap scripts. A few shared runtime packages also support upstream
+workflows and are dependencies of the base installation.
+
+Install on a new PC
+-------------------
+1. Extract the ZIP into a short path, for example C:\mocap-handoff.
+   Use a new RGB MoCap checkout. Run in PowerShell, stopping if a
+   command fails.
+
+   git -c core.autocrlf=false clone https://github.com/toyxyz/toyxyz_RGBMocap.git C:\RGBMoCap
+   Set-Location C:\RGBMoCap
+   git config --local core.autocrlf false
+   git checkout --detach 184280981c45d95b0a0c7d0f6878613e582e4932
+   git -c core.whitespace=cr-at-eol apply --check C:\mocap-handoff\gemx-only.patch
+   git -c core.whitespace=cr-at-eol apply C:\mocap-handoff\gemx-only.patch
+   .\install.cmd --verify-all
+
+   Apply the patch before running the base installer. This skips the
+   staging of data for the other workflows and skips optional camera
+   support setup. Keep this installation pinned. Reuse this same patch
+   and commit for new PCs.
+
+2. Have the operator review the terms below. Then run the setup in an
+   interactive terminal, answer the installer prompt, and wait for it
+   to finish.
+
+   .\Setup_GEMX.cmd
+
+3. Start the desktop app and use Model Manager > GEM-X > Download All.
+   The CLI can also perform the same verified download with the
+   following PowerShell commands. Close the desktop app while running
+   the CLI download loop.
+
+   $keys = @(
+       'gemx_pose', 'gemx_observations', 'gemx_motion', 'gemx_stats',
+       'gemx_soma_neutral', 'gemx_soma_rig', 'gemx_soma_transforms',
+       'gemx_soma_correctives', 'gemx_detector'
+   )
+   foreach ($key in $keys) {
+       .\RGBMoCapCLI.cmd models download $key --json
+       if ($LASTEXITCODE -ne 0) { throw "Model download failed for $key" }
+   }
+   .\RGBMoCapCLI.cmd check --model gemx --json
+   .\RGBMoCapCLI.cmd models list --workflow gemx --installed --json
+
+   Expect missing_models to be [] and nine ready entries. The patched
+   installer\gemx-models.json includes each file's exact URL, byte
+   count and SHA-256. The app verifies these before reconstruction.
+   The expected files under models\gemx are listed at the end.
+
+4. Start .\RGBMoCap.cmd. Open a fixed-camera clip showing one actor,
+   trim it to 4 frames through 60 seconds, and choose Reconstruct 3D.
+   The model picker should have one choice, GEM-X. The Model Manager
+   should show Installed Models and GEM-X. Confirm the generated motion
+   plays in the viewport. Retarget to the character rig used in the
+   game and export the baked animation.
+
+   For a CLI smoke test, replace the clip path and choose a new project
+   folder.
+
+   .\RGBMoCapCLI.cmd reconstruct "C:\captures\walk.mp4" --model gemx --project "C:\RGBMoCap\projects\smoke-test" --start 0 --end 1.5 --correction --json
+
+   Confirm "ok": true. In the published take's soma-result.json,
+   models.gemx_detector should equal:
+   eb313faab502b1d48ba7bfae75c41b23ca4fed6a2a21e4fb925f2efb896fda39
+
+   models download flowhmr --json should fail with a disabled-profile
+   message. The desktop model picker and downloads are scoped to the
+   patched install. Replacing it with upstream stock source can restore
+   upstream options.
+
+Licenses for this workflow
+--------------------------
+The publishers permit commercial use under these terms. GEM-X weights
+use the NVIDIA Open Model License. GEM-X source, native SOMA-X and the
+pinned LibreYOLOX-S checkpoint use Apache-2.0. RGB MoCap source is MIT.
+Save the license and notice links with the project's capture records.
+If distributing any tool, checkpoint, or native SOMA asset, review the
+applicable redistribution terms for that component separately.
+
+RGB MoCap license
+https://github.com/toyxyz/toyxyz_RGBMocap/blob/184280981c45d95b0a0c7d0f6878613e582e4932/LICENSE
+
+GEM-X model and its terms
+https://huggingface.co/nvidia/GEM-X
+https://huggingface.co/nvidia/GEM-X/blob/main/LICENSE
+
+GEM-X source license at the runtime's pinned commit
+https://github.com/NVlabs/GEM-X/blob/4aef1452e5df171deff4f293c08e643eb450981e/LICENSE
+
+SOMA-X model and terms
+https://huggingface.co/nvidia/SOMA-X
+
+LibreYOLOX-S license and attribution from the exact detector release
+https://huggingface.co/LibreYOLO/LibreYOLOXs/resolve/0de35ab50f5afc45e0642e97593ca1b37bc11bbf/LICENSE
+https://huggingface.co/LibreYOLO/LibreYOLOXs/resolve/0de35ab50f5afc45e0642e97593ca1b37bc11bbf/NOTICE
+
+Exact model downloads and SHA-256
+---------------------------------
+
+gemx/body_s240000.ckpt  (3538753341 bytes)
+https://huggingface.co/nvidia/GEM-X/resolve/b111f2dcf3ebcf57965fd53499cb645dfa5ba25c/body_s240000.ckpt?download=true
+SHA-256 e244d27f2834eb6382c5f6b9cbf2a38681b685514a1b2e86f8f3d2592d614959
+
+gemx/vitpose.pth  (3388483384 bytes)
+https://huggingface.co/nvidia/GEM-X/resolve/b111f2dcf3ebcf57965fd53499cb645dfa5ba25c/vitpose.pth?download=true
+SHA-256 8e3eec71dbd6bb745eba8c6debe3e4b97bcfd1d01f300099f2eedf50b9a80c8e
+
+gemx/motion_native77_e774_s292175.ckpt  (187134331 bytes)
+https://huggingface.co/nvidia/GEM-X/resolve/b111f2dcf3ebcf57965fd53499cb645dfa5ba25c/motion_native77_e774_s292175.ckpt?download=true
+SHA-256 c7790f4587e518bcea40cb8281c9be2233d37f6caa668835462542760dcf82aa
+
+gemx/motion_stats_raw.npz  (21320 bytes)
+https://huggingface.co/nvidia/GEM-X/resolve/b111f2dcf3ebcf57965fd53499cb645dfa5ba25c/motion_stats_raw.npz?download=true
+SHA-256 b7719b634e0fc1f001005605d117d77448c8d4a110923149df58529c68112ed6
+
+gemx/SOMA_neutral.npz  (26608121 bytes)
+https://huggingface.co/nvidia/SOMA-X/resolve/d281db2d01553f7230c56e764cec00fe27ef23f7/SOMA_neutral.npz?download=true
+SHA-256 5829af4a5333abdba5ad449360b868faacee99d395971e62f35c0e7169432b63
+
+gemx/SOMA_template_rig.usda  (28306038 bytes)
+https://huggingface.co/nvidia/SOMA-X/resolve/d281db2d01553f7230c56e764cec00fe27ef23f7/SOMA_template_rig.usda?download=true
+SHA-256 a952cb7bdf4ccd801e355d53122d395b985b69d0d9181439edad5081bb171856
+
+gemx/SOMA_procedural_transforms.json  (20045 bytes)
+https://huggingface.co/nvidia/SOMA-X/resolve/d281db2d01553f7230c56e764cec00fe27ef23f7/SOMA_procedural_transforms.json?download=true
+SHA-256 9853e19ab51625ffaa7d9e7ccf0e443272c2740837604e6bacd66604e8edf509
+
+gemx/correctives_model.pt  (70549157 bytes)
+https://huggingface.co/nvidia/SOMA-X/resolve/d281db2d01553f7230c56e764cec00fe27ef23f7/correctives_model.pt?download=true
+SHA-256 411d061a651051a7a4ec941543495d35eac21e5a7a69c8ce042b89cd12772a43
+
+gemx/yolox_libreyolox_s.onnx  (35988919 bytes)
+https://huggingface.co/LibreYOLO/LibreYOLOXs/resolve/0de35ab50f5afc45e0642e97593ca1b37bc11bbf/LibreYOLOXs.onnx
+SHA-256 eb313faab502b1d48ba7bfae75c41b23ca4fed6a2a21e4fb925f2efb896fda39
